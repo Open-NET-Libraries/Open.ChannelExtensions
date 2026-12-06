@@ -2,8 +2,7 @@ name: Build
 
 # Builds every project and target, and checks the packages for known vulnerabilities, on every pull request and every push to master.
 # The library builds for netstandard2.0, netstandard2.1, net6.0, net8.0, net9.0, net10.0 and net11.0.
-# The test suite does not run here. Its timing-sensitive channel tests fail on small hosted runners (they fail on master too),
-# so the owner runs the full suite locally before every release.
+# The test suite runs in tests.yml.
 
 on:
   push:

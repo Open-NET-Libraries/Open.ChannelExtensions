@@ -143,10 +143,14 @@ public abstract class BufferingChannelReader<TIn, TOut> : ChannelReader<TOut>
 			return await bufferWait.ConfigureAwait(false);
 		}
 
-		await s.ConfigureAwait(false);
+		bool sourceHasMore = await s.ConfigureAwait(false);
 		if (bufferWait.IsCompleted) return await bufferWait.ConfigureAwait(false);
 		TryPipeItems(false);
 		if (bufferWait.IsCompleted) return await bufferWait.ConfigureAwait(false);
+
+		// The source has no more items: asking again would answer at once, every time.
+		// Wait for the buffer instead. The source's completion continuation completes it.
+		if (!sourceHasMore) return await bufferWait.ConfigureAwait(false);
 
 		goto start;
 	}
