@@ -38,7 +38,7 @@ public static class WaitLoopTests
 		Assert.False(await wait.WaitAsync(TimeSpan.FromSeconds(10)));
 
 		// One call, maybe two, is expected. A reader that loops makes thousands in 200 ms.
-		Assert.True(pollsBeforeCompletion <= 2,
+		Assert.True(pollsBeforeCompletion is >= 1 and <= 2,
 			$"The reader asked the finished source {pollsBeforeCompletion} times before its completion ran.");
 	}
 

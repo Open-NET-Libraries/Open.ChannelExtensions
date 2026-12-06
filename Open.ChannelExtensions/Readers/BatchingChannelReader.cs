@@ -262,10 +262,10 @@ public abstract class BatchingChannelReader<T, TBatch>
 		if (b.IsCompleted || token.IsCancellationRequested)
 			return await b.ConfigureAwait(false);
 
-		// The source has no more items (or failed): asking again would answer at once, every time.
+		// The source has no more items: asking again would answer at once, every time.
 		// Wait for the buffer instead. The source's completion continuation completes it.
 		// sourceWait is complete here (WhenAny returned and b is not), so this await does not wait.
-		if (sourceWait.Status != TaskStatus.RanToCompletion || !await sourceWait.ConfigureAwait(false))
+		if (sourceWait.Status == TaskStatus.RanToCompletion && !await sourceWait.ConfigureAwait(false))
 			return await b.ConfigureAwait(false);
 
 		goto start;
