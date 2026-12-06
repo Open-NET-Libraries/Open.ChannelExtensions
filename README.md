@@ -22,7 +22,7 @@ long batches = await Orders(1000)
     .ReadAllAsync(SaveAsync);
 ```
 
-`ChargeAsync` and `SaveAsync` are your own methods. Each stage gets its own bounded channel, the last batch is released when the orders run out, and the `await` ends when it is saved.
+`ChargeAsync` and `SaveAsync` are your own methods. The orders and the receipts each get a channel that holds at most 100, the last batch is released when the orders run out, and the `await` ends when it is saved.
 
 Or skip the test orders, charge the rest and save each receipt:
 

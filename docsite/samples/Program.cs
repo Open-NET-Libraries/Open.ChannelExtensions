@@ -114,6 +114,58 @@ await Run(async () =>
     Check(!Throws<ChannelClosedException>(() => faulted.Writer.ThrowIfClosed()), "ThrowIfClosed does not detect a writer completed with an exception");
 }
 
+// Behaviors the guide states without a sample of its own.
+{
+    // A concurrent read whose token is cancelled part-way.
+    var channel = Channel.CreateUnbounded<int>();
+    await channel.Writer.WriteAll(Enumerable.Range(1, 1000), complete: true);
+    using var cancel = new CancellationTokenSource();
+    Exception? caught = null;
+    long read = -1;
+    try
+    {
+        read = await channel.Reader.ReadAllConcurrentlyAsync(4, async i =>
+        {
+            if (i == 20) await cancel.CancelAsync();
+            await Task.Delay(1);
+        }, cancel.Token);
+    }
+    catch (Exception ex) { caught = ex; }
+    Check(caught is null && read is > 0 and < 1000, "a concurrent read (maxConcurrency above 1) whose token is cancelled returns the count without throwing");
+
+    // A failing step in a concurrent read.
+    Exception? readFailure = null;
+    try
+    {
+        await Enumerable.Range(1, 100).ToChannel()
+            .ReadAllConcurrentlyAsync(4, i => i == 42 ? throw new InvalidOperationException("z") : ValueTask.CompletedTask);
+    }
+    catch (Exception ex) { readFailure = ex; }
+    Check(readFailure is AggregateException { InnerException: InvalidOperationException { Message: "z" } },
+        "a concurrent read (maxConcurrency above 1) throws an AggregateException wrapping the step's exception");
+
+    // A failing step in a Pipe with maxConcurrency 4.
+    Exception? pipeFailure = null;
+    try
+    {
+        await Enumerable.Range(1, 100).ToChannel()
+            .Pipe(4, i => i == 42 ? throw new InvalidOperationException("x") : i)
+            .ReadAll(_ => { });
+    }
+    catch (Exception ex) { pipeFailure = ex; }
+    Check(pipeFailure is AggregateException { InnerException: AggregateException { InnerException: InvalidOperationException } },
+        "a Pipe with maxConcurrency above 1 wraps the step's exception in two AggregateExceptions");
+
+    // Waiting to write to a channel completed with an exception.
+    var faulted = Channel.CreateUnbounded<int>();
+    faulted.Writer.Complete(new InvalidOperationException("y"));
+    Exception? waitFailure = null;
+    try { await faulted.Writer.WaitToWriteAndThrowIfClosedAsync(); }
+    catch (Exception ex) { waitFailure = ex; }
+    Check(waitFailure is InvalidOperationException { Message: "y" },
+        "WaitToWriteAndThrowIfClosedAsync on a writer completed with an exception throws that exception");
+}
+
 Console.WriteLine($"{checks} checks passed.");
 
 static bool Throws<TException>(Action action) where TException : Exception

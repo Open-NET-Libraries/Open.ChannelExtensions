@@ -1,6 +1,6 @@
 # Reading
 
-Every read extension reads until the channel is complete, then returns how many items it read.
+`ReadAll`, `ReadAllAsync`, `ReadAllConcurrentlyAsync` and `ReadUntilCancelled` read until the channel is complete, then return how many items they read.
 
 ## One at a time
 
@@ -24,7 +24,7 @@ Each step is awaited before the next item is read, so the items are handled in c
 
 [!code-csharp[](../samples/Reading.cs#async_enumerable)]
 
-On .NET Core 3.0 and later, `ChannelReader<T>` has its own `ReadAllAsync()` that does the same; `AsAsyncEnumerable` also works on .NET Standard 2.0.
+`reader.ReadAllAsync()` with no step does the same: `ChannelReader<T>` has it built in, and on .NET Standard 2.0 this package adds it.
 
 [!code-csharp[](../samples/Reading.cs#to_list)]
 
@@ -36,8 +36,8 @@ On .NET Core 3.0 and later, `ChannelReader<T>` has its own `ReadAllAsync()` that
 
 ## Cancellation and errors
 
-- Every read extension takes an optional `CancellationToken`. Apart from `ReadUntilCancelled`, a cancelled read throws `OperationCanceledException`.
-- If your step throws, the read stops and the exception is rethrown to the caller. Items still in the channel stay there.
+- `ReadAll` and `ReadAllAsync` throw `OperationCanceledException` when their token is cancelled. `ReadAllConcurrentlyAsync` with a `maxConcurrency` above 1 does not: like `ReadUntilCancelled`, it stops and returns the count. (`ToListAsync` takes no token.)
+- If your step throws, the read stops and the exception is rethrown to the caller. Items still in the channel stay there. `ReadAllConcurrentlyAsync` with a `maxConcurrency` above 1 lets the steps already running finish, then throws an `AggregateException` that wraps the step's exception.
 - If the channel was completed with an exception, the read throws it once the remaining items are read. See [Completion, errors and cancellation](completion-and-errors.md).
 
 `deferredExecution: true` makes a read yield once before its first item, so the call returns to the caller before any step runs.

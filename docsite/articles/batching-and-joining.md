@@ -30,7 +30,7 @@ The opposite of `Batch`: a reader of batches becomes a reader of items.
 
 [!code-csharp[](../samples/Batching.cs#join)]
 
-`Join` accepts readers of `List<T>`, `Queue<T>`, `IList<T>`, `ICollection<T>`, `T[]`, `IMemoryOwner<T>` (each is disposed after its items are read) and `IAsyncEnumerable<T>`. For the collection types, an optional `recycler` is called with each batch once its items have been copied out, so you can return it to a pool.
+`Join` accepts readers of `List<T>`, `Queue<T>`, `IList<T>`, `ICollection<T>`, `T[]`, `IMemoryOwner<T>` (each is disposed after its items are read) and `IAsyncEnumerable<T>`. For `List<T>`, `Queue<T>`, `IList<T>` and `ICollection<T>`, an optional `recycler` is called with each batch once its items have been copied out, so you can return it to a pool.
 
 ## Merge
 
@@ -38,4 +38,4 @@ Reads several channels as one:
 
 [!code-csharp[](../samples/Batching.cs#merge)]
 
-`Merge` takes items from each source in turn. It completes when every source has completed, and fails as soon as one of them fails.
+`Merge` takes items from each source in turn. Its `Completion` finishes when every source's has, and fails as soon as one source's fails.
