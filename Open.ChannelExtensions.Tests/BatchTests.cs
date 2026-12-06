@@ -425,7 +425,9 @@ public static class BatchTests
 		const int MAX_PARALLELISM_HTTP = 8;
 		const int MAX_CACHE_WRITE_PARALLELISM = 8;
 
-		using var cts = new CancellationTokenSource(30_000);
+		// The writer below paces itself (20 ms between rounds), so the test takes about 25 s however fast the machine is.
+		// The token only guards against a hang, so it gets plenty of room.
+		using var cts = new CancellationTokenSource(120_000);
 		CancellationToken cancellationToken = cts.Token;
 		var channel = Channel.CreateBounded<int>(new BoundedChannelOptions(20) { SingleReader = false, SingleWriter = true });
 
