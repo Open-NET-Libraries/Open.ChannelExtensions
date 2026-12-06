@@ -482,10 +482,10 @@ public static class BasicTests
 		List<int> even = await evenFilter;
 		List<int> odd = await oddFilter;
 
-		even.Count.Should().Be(each);
-		odd.Count.Should().Be(each);
-		even.Should().OnlyContain(e => e % 2 == 0);
-		odd.Should().OnlyContain(e => e % 2 != 0);
+		Assert.Equal(each, even.Count);
+		Assert.Equal(each, odd.Count);
+		Assert.All(even, e => Assert.True(e % 2 == 0));
+		Assert.All(odd, e => Assert.True(e % 2 != 0));
 	}
 
 	[Fact]
@@ -510,10 +510,10 @@ public static class BasicTests
 		List<int> even = await evenFilter;
 		List<int> odd = await oddFilter;
 
-		even.Count.Should().Be(each);
-		odd.Count.Should().Be(each);
-		even.Should().OnlyContain(e => e % 2 == 0);
-		odd.Should().OnlyContain(e => e % 2 != 0);
+		Assert.Equal(each, even.Count);
+		Assert.Equal(each, odd.Count);
+		Assert.All(even, e => Assert.True(e % 2 == 0));
+		Assert.All(odd, e => Assert.True(e % 2 != 0));
 	}
 
 	[Fact]

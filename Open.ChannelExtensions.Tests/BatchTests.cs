@@ -476,8 +476,8 @@ public static class BatchTests
 				},
 				cancellationToken);
 
-		remaining.Should().Be(0);
-		channel.Reader.TryRead(out _).Should().BeFalse();
-		count.Should().Be(SIZE);
+		Assert.Equal(0, remaining);
+		Assert.False(channel.Reader.TryRead(out _));
+		Assert.Equal(SIZE, count);
 	}
 }
