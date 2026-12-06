@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 480" role="img" aria-labelledby="t d">
+  <title id="t">Open.ChannelExtensions v11 features</title>
+  <desc id="d">1. You write each step. 33 lines → 5. long batches = await Orders(1000) .ToChannel(capacity: 100) .PipeAsync(maxConcurrency: 4, ChargeAsync, capacity: 100) .Batch(100) .ReadAllAsync(SaveAsync); System.Threading.Channels alone against the extensions, counted from compiled samples, blank lines excluded. 2. Concurrency is one argument. Four at a time. .PipeAsync(maxConcurrency: 4, ChargeAsync, capacity: 100). Each stage writes to its own bounded channel, so a slow step holds back the steps before it. Results are written as they finish. 3. Batches with a deadline. Full batches, or on time. .Batch(100): lists of 100. .WithTimeout(TimeSpan.FromSeconds(1)): or one second after its first item. .BatchAsMemory(100): pooled batches. .Join(): back to one item at a time. The last batch is released when the source completes. 4. Completion flows down. One await for the whole pipeline. Each stage completes the next one when it is done. A failing step reaches whoever reads the end. Filter and Transform add no channel and no task. Cancelling a Pipe ends its output without an error: see Completion, errors and cancellation. 5. Get started. dotnet add package Open.ChannelExtensions. MIT. .NET Standard 2.0 and 2.1, .NET 6, 8, 9, 10 and 11.</desc>
+  <style>
+    :root { --bg1: #eef2f7; --bg2: #e1e7f0; --edge: #cdd6e2; --ink: #263040; --ink2: #3c4759; --mute: #6a778a; --glass: #f7f9fc; --gline: #b9c4d3; --a: #3a74c8; --a2: #9dbbe6; --at: #2b5ea8; }
+    @media (prefers-color-scheme: dark) { :root { --bg1: #1b2434; --bg2: #222c40; --edge: #34425a; --ink: #d6dee9; --ink2: #b4bfcf; --mute: #8592a6; --glass: #2b3850; --gline: #4b5b77; --a: #6fa3e6; --a2: #a9c8f2; --at: #8fbaf0; } }
+    .s1 { stop-color: var(--bg1); } .s2 { stop-color: var(--bg2); }
+    text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; fill: var(--ink); }
+    .k { font-size: 22px; font-weight: 600; fill: var(--at); letter-spacing: .3px; }
+    .big { font-size: 72px; font-weight: 600; letter-spacing: -.5px; }
+    .acc { fill: var(--at); }
+    .ln { font-size: 28px; fill: var(--ink2); }
+    .sm { font-size: 20px; fill: var(--mute); }
+    .bn { font-size: 22px; fill: var(--ink2); }
+    .bv { font-size: 22px; font-weight: 600; fill: var(--ink2); }
+    .me { fill: var(--at); }
+    .wm { font-size: 20px; font-weight: 600; fill: var(--mute); letter-spacing: .5px; }
+    .mono { font-family: ui-monospace, "Cascadia Code", "SF Mono", Consolas, Menlo, monospace; font-size: 22px; fill: var(--ink2); }
+    .cw { font-family: ui-monospace, "Cascadia Code", "SF Mono", Consolas, Menlo, monospace; }
+    .gf { fill: var(--glass); fill-opacity: .8; stroke: var(--gline); stroke-width: 2; }
+    .tick { fill: none; stroke: var(--a); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+    .dot { fill: var(--gline); }
+    .dot.on { fill: var(--a); opacity: 0; animation: dt 25s step-end infinite; }
+    .sl { opacity: 0; animation: sl 25s linear infinite both; }
+    .sl.first { opacity: 1; }
+    @keyframes sl { 0% { opacity: 0; transform: translateY(10px); } 2% { opacity: 1; transform: translateY(0); } 18.5% { opacity: 1; transform: translateY(0); } 20% { opacity: 0; transform: translateY(-6px); } 100% { opacity: 0; } }
+    @keyframes dt { 0% { opacity: 1; } 20% { opacity: 0; } 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .sl, .dot.on { animation: none !important; } .sl { opacity: 0; } .sl.first { opacity: 1; } .dot.on { opacity: 0; } .dot.on.first { opacity: 1; } }
+  </style>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="s1"/><stop offset="1" class="s2"/></linearGradient></defs>
+  <rect x="1" y="1" width="1278" height="478" rx="16" fill="url(#bg)" stroke="var(--edge)" stroke-width="2"/>
+
+<g class="sl first" style="animation-delay:0s">
+  <text class="k" x="64" y="96">1 / 5  ·  You write each step</text>
+  <text class="big" x="64" y="196">33 lines → 5</text>
+  <text class="bn" x="770" y="157" text-anchor="end">Channels alone</text><rect x="790" y="140" width="330" height="22" rx="4" fill="var(--gline)"/><text class="bv" x="1130" y="158">33</text>
+  <text class="bn" x="770" y="199" text-anchor="end">Extensions</text><rect x="790" y="182" width="50" height="22" rx="4" fill="var(--a)"/><text class="bv me" x="850" y="200">5</text>
+  <rect class="gf" x="64" y="236" width="1010" height="190" rx="10"/>
+  <text class="mono" x="84" y="272" xml:space="preserve">long batches = await Orders(1000)</text>
+  <text class="mono" x="84" y="308" xml:space="preserve">    .ToChannel(capacity: 100)</text>
+  <text class="mono" x="84" y="344" xml:space="preserve">    .PipeAsync(maxConcurrency: 4, ChargeAsync, capacity: 100)</text>
+  <text class="mono" x="84" y="380" xml:space="preserve">    .Batch(100)</text>
+  <text class="mono" x="84" y="416" xml:space="preserve">    .ReadAllAsync(SaveAsync);</text>
+  <text class="sm" x="64" y="452" style="font-size:18px">System.Threading.Channels alone against the extensions, counted from compiled samples, blank lines excluded.</text>
+</g>
+
+<g class="sl" style="animation-delay:5s">
+  <text class="k" x="64" y="96">2 / 5  ·  Concurrency is one argument</text>
+  <text class="big" x="64" y="196">Four at a time.</text>
+  <rect class="gf" x="64" y="236" width="1010" height="64" rx="10"/>
+  <text class="mono" x="84" y="276" xml:space="preserve">.PipeAsync(<tspan class="acc" font-weight="700">maxConcurrency: 4</tspan>, ChargeAsync, capacity: 100)</text>
+  <text class="ln" x="64" y="352">Each stage writes to its own bounded channel,</text>
+  <text class="ln" x="64" y="390">so a slow step holds back the steps before it.</text>
+  <text class="sm" x="64" y="440">Results are written as they finish. Pipe is the same for a synchronous step.</text>
+</g>
+
+<g class="sl" style="animation-delay:10s">
+  <text class="k" x="64" y="96">3 / 5  ·  Batches with a deadline</text>
+  <text class="big" x="64" y="196">Full batches, or on time.</text>
+  <rect class="gf" x="64" y="226" width="1010" height="186" rx="10"/>
+  <text class="mono" x="84" y="266" xml:space="preserve">.Batch(100)</text><text class="bn" x="620" y="266">lists of 100</text>
+  <text class="mono" x="84" y="308" xml:space="preserve">.WithTimeout(TimeSpan.FromSeconds(1))</text><text class="bn" x="620" y="308">or one second after its first item</text>
+  <text class="mono" x="84" y="350" xml:space="preserve">.BatchAsMemory(100)</text><text class="bn" x="620" y="350">pooled batches</text>
+  <text class="mono" x="84" y="392" xml:space="preserve">.Join()</text><text class="bn" x="620" y="392">back to one item at a time</text>
+  <text class="sm" x="64" y="444">The last batch is released when the source completes.</text>
+</g>
+
+<g class="sl" style="animation-delay:15s">
+  <text class="k" x="64" y="96">4 / 5  ·  Completion flows down</text>
+  <text class="big" x="64" y="196" style="font-size:60px">One await for the whole pipeline.</text>
+  <path class="tick" d="M64 256 l9 10 l18 -22"/><text class="ln" x="112" y="264">Each stage completes the next one when it is done.</text>
+  <path class="tick" d="M64 310 l9 10 l18 -22"/><text class="ln" x="112" y="318">A failing step reaches whoever reads the end.</text>
+  <path class="tick" d="M64 364 l9 10 l18 -22"/><text class="ln" x="112" y="372"><tspan class="cw">Filter</tspan> and <tspan class="cw">Transform</tspan> add no channel and no task.</text>
+  <text class="sm" x="64" y="434">Cancelling a Pipe ends its output without an error: see Completion, errors and cancellation.</text>
+</g>
+
+<g class="sl" style="animation-delay:20s">
+  <text class="k" x="64" y="96">5 / 5  ·  Get started</text>
+  <text class="cw" x="64" y="176" style="font-size:44px;font-weight:600">dotnet add package</text>
+  <text class="cw acc" x="64" y="236" style="font-size:44px;font-weight:600">Open.ChannelExtensions</text>
+  <text class="ln" x="64" y="300">MIT. Read, write, pipe, batch and join channels.</text>
+  <text class="sm" x="64" y="420">.NET Standard 2.0 and 2.1, .NET 6, 8, 9, 10 and 11.</text>
+</g>
+
+<text class="wm" x="1216" y="52" text-anchor="end">v11</text>
+<circle class="dot" cx="584" cy="466" r="5"/><circle class="dot on first" cx="584" cy="466" r="5" style="animation-delay:0s"/>
+<circle class="dot" cx="612" cy="466" r="5"/><circle class="dot on" cx="612" cy="466" r="5" style="animation-delay:5s"/>
+<circle class="dot" cx="640" cy="466" r="5"/><circle class="dot on" cx="640" cy="466" r="5" style="animation-delay:10s"/>
+<circle class="dot" cx="668" cy="466" r="5"/><circle class="dot on" cx="668" cy="466" r="5" style="animation-delay:15s"/>
+<circle class="dot" cx="696" cy="466" r="5"/><circle class="dot on" cx="696" cy="466" r="5" style="animation-delay:20s"/>
+</svg>
