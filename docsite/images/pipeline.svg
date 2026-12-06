@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 230" role="img" aria-labelledby="t d">
+  <title id="t">The first pipeline</title>
+  <desc id="d">The orders are written to a channel that holds 100. Four charges run at once and write their receipts to a second channel of 100. The batching reader gathers the receipts into lists of 100, and each list is saved.</desc>
+  <style>
+    :root {
+      --bg: #f4f6fa; --edge: #d3dae5; --ink: #263040; --mute: #5f6c80;
+      --box: #ffffff; --line: #b9c4d3; --a: #3a74c8; --a2: #dce8f8; --q: #eef2f7;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1b2434; --edge: #34425a; --ink: #d6dee9; --mute: #97a3b6;
+        --box: #26324a; --line: #4b5b77; --a: #6fa3e6; --a2: #2b3d5c; --q: #222c40;
+      }
+    }
+    text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; fill: var(--ink); }
+    .card { fill: var(--bg); stroke: var(--edge); }
+    .box { fill: var(--box); stroke: var(--line); stroke-width: 1.5; }
+    .step { fill: var(--a2); stroke: var(--a); stroke-width: 1.5; }
+    .queue { fill: var(--q); stroke: var(--line); stroke-dasharray: 4 3; }
+    .slot { fill: var(--a); opacity: .55; }
+    .arrow { stroke: var(--mute); stroke-width: 2; fill: none; marker-end: url(#head); }
+    .name { font-size: 15px; font-weight: 600; text-anchor: middle; }
+    .code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12.5px; fill: var(--mute); text-anchor: middle; }
+    .note { font-size: 12.5px; fill: var(--mute); text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8592a6"/>
+    </marker>
+  </defs>
+
+  <rect class="card" x="1" y="1" width="878" height="228" rx="14"/>
+
+  <!-- Orders -->
+  <rect class="box" x="24" y="70" width="104" height="64" rx="10"/>
+  <text class="name" x="76" y="98">Orders</text>
+  <text class="code" x="76" y="118">ToChannel</text>
+
+  <!-- channel 1 -->
+  <path class="arrow" d="M128 102 H150"/>
+  <rect class="queue" x="154" y="84" width="96" height="36" rx="8"/>
+  <rect class="slot" x="162" y="92" width="10" height="20" rx="2"/>
+  <rect class="slot" x="176" y="92" width="10" height="20" rx="2"/>
+  <rect class="slot" x="190" y="92" width="10" height="20" rx="2"/>
+  <text class="note" x="202" y="142">channel of 100</text>
+  <path class="arrow" d="M250 102 H276"/>
+
+  <!-- Charge x4 -->
+  <rect class="step" x="280" y="34" width="150" height="34" rx="8"/>
+  <rect class="step" x="280" y="74" width="150" height="34" rx="8"/>
+  <rect class="step" x="280" y="114" width="150" height="34" rx="8"/>
+  <rect class="step" x="280" y="154" width="150" height="34" rx="8"/>
+  <text class="name" x="355" y="56">ChargeAsync</text>
+  <text class="name" x="355" y="96">ChargeAsync</text>
+  <text class="name" x="355" y="136">ChargeAsync</text>
+  <text class="name" x="355" y="176">ChargeAsync</text>
+  <text class="code" x="355" y="212">PipeAsync(maxConcurrency: 4)</text>
+
+  <!-- channel 2 -->
+  <path class="arrow" d="M430 102 H456"/>
+  <rect class="queue" x="460" y="84" width="96" height="36" rx="8"/>
+  <rect class="slot" x="468" y="92" width="10" height="20" rx="2"/>
+  <rect class="slot" x="482" y="92" width="10" height="20" rx="2"/>
+  <text class="note" x="508" y="142">channel of 100</text>
+  <path class="arrow" d="M556 102 H582"/>
+
+  <!-- Batch -->
+  <rect class="box" x="586" y="70" width="120" height="64" rx="10"/>
+  <text class="name" x="646" y="98">Lists of 100</text>
+  <text class="code" x="646" y="118">Batch(100)</text>
+  <path class="arrow" d="M706 102 H732"/>
+
+  <!-- Save -->
+  <rect class="box" x="736" y="70" width="120" height="64" rx="10"/>
+  <text class="name" x="796" y="98">SaveAsync</text>
+  <text class="code" x="796" y="118">ReadAllAsync</text>
+</svg>

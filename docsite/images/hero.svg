@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 260" role="img" aria-labelledby="t d">
+  <title id="t">Open Channel Extensions</title>
+  <desc id="d">You write each step. The extensions run the pipeline. Two scenes. 1: reader.PipeAsync(4, Step).Batch(100).ReadAllAsync(Save): items are read, fan out to four concurrent steps, gather into batches, then each batch is saved. 2: reader.Filter(Keep).Transform(Shape).ReadAllAsync(Save): items are read, unwanted ones are dropped, the rest are reshaped, then saved.</desc>
+  <style>
+    :root {
+      --bg1: #eef2f7; --bg2: #e1e7f0; --edge: #cdd6e2; --ink: #263040; --ink2: #3c4759; --mute: #6a778a;
+      --glass: #f7f9fc; --glassT: #fbfcfe; --glassS: #dfe5ee; --gline: #b9c4d3;
+      --a: #3a74c8; --a2: #9dbbe6; --a3: #2a5aa3; --at: #2b5ea8;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg1: #1b2434; --bg2: #222c40; --edge: #34425a; --ink: #d6dee9; --ink2: #b4bfcf; --mute: #8592a6;
+        --glass: #2b3850; --glassT: #34435e; --glassS: #222d42; --gline: #4b5b77;
+        --a: #6fa3e6; --a2: #a9c8f2; --a3: #4a7fc4; --at: #8fbaf0;
+      }
+    }
+    .s1 { stop-color: var(--bg1); } .s2 { stop-color: var(--bg2); } .ga { stop-color: var(--a); }
+    text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; fill: var(--ink); }
+    .tag1 { font-size: 40px; font-weight: 600; letter-spacing: -.2px; }
+    .tag2 { font-size: 31px; font-weight: 400; fill: var(--ink2); letter-spacing: -.2px; }
+    .acc { fill: var(--at); }
+    .pk { font-size: 22px; font-weight: 600; fill: var(--at); letter-spacing: .2px; }
+    .word { font-size: 16px; fill: var(--mute); }
+    .mono { font-family: ui-monospace, "Cascadia Code", "SF Mono", Consolas, Menlo, monospace; font-size: 19px; fill: var(--ink2); }
+    .rule { stroke: var(--edge); stroke-width: 2; }
+    .gf { fill: var(--glass); fill-opacity: .6; stroke: var(--gline); stroke-width: 2; }
+    .tube { fill: var(--glassS); fill-opacity: .7; stroke: var(--gline); stroke-width: 2; }
+    .wire { fill: none; stroke: var(--gline); stroke-width: 2.6; stroke-linecap: round; }
+    .node { fill: var(--glassT); stroke: var(--a); stroke-width: 2.4; }
+    .it { fill: var(--a); }
+    .bc { fill: var(--a2); stroke: var(--a); stroke-width: 1.5; }
+    .dot { fill: var(--gline); } .dot.on { fill: var(--a); }
+
+    /* Item motion inside a scene. */
+    @keyframes inflow { 0% { transform: translateX(0); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateX(32px); opacity: 0; } }
+    @keyframes lane { 0% { transform: translateX(0); opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { transform: translateX(60px); opacity: 0; } }
+    @keyframes fill { 0%, 8% { opacity: .18; } 14%, 86% { opacity: 1; } 96%, 100% { opacity: .18; } }
+    @keyframes ship { 0%, 70% { transform: translateX(0); opacity: 0; } 74% { opacity: 1; } 92% { transform: translateX(28px); opacity: 1; } 96%, 100% { transform: translateX(32px); opacity: 0; } }
+    @keyframes keep { 0% { transform: translateX(0); opacity: 0; } 8% { opacity: 1; } 58% { transform: translateX(150px); opacity: 1; } 60%, 100% { transform: translateX(150px); opacity: 0; } }
+    @keyframes shaped { 0%, 58% { transform: translateX(0); opacity: 0; } 62% { opacity: 1; } 92% { transform: translateX(78px); opacity: 1; } 100% { transform: translateX(84px); opacity: 0; } }
+    @keyframes drop { 0% { transform: translate(0, 0); opacity: 0; } 8% { opacity: 1; } 34% { transform: translate(74px, 0); opacity: 1; } 62% { transform: translate(74px, 38px); opacity: 0; } 100% { transform: translate(74px, 38px); opacity: 0; } }
+    .mv { animation-timing-function: linear; animation-iteration-count: infinite; }
+    .in { animation-name: inflow; animation-duration: 1.6s; }
+    .ln { animation-name: lane; animation-duration: 2.4s; }
+    .bf { animation-name: fill; animation-duration: 4.8s; animation-timing-function: ease-in-out; animation-fill-mode: both; }
+    .sh { animation-name: ship; animation-duration: 4.8s; animation-delay: .6s; animation-fill-mode: both; }
+    .kp { animation-name: keep; animation-duration: 3s; }
+    .sp { animation-name: shaped; animation-duration: 3s; }
+    .dr { animation-name: drop; animation-duration: 3s; animation-timing-function: ease-in; }
+
+    /* Slides: two scenes, 7 s each. */
+    @keyframes slide { 0% { opacity: 1; transform: translateY(0); } 46% { opacity: 1; transform: translateY(0); } 50% { opacity: 0; transform: translateY(-6px); } 96% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: translateY(0); } }
+    @keyframes lit { 0% { opacity: 1; } 50% { opacity: 1; } 50.1%, 100% { opacity: 0; } }
+    .sc2, .on2 { opacity: 0; }
+    .sc { animation: slide 14s linear infinite; }
+    .sc2 { animation-delay: -7s; }
+    .on1 { animation: lit 14s linear infinite; }
+    .on2 { animation: lit 14s linear -7s infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .mv, .sc, .on1, .on2 { animation: none !important; }
+      .sc2, .on2 { opacity: 0; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="s1"/><stop offset="1" class="s2"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" class="ga" stop-opacity=".14"/><stop offset="1" class="ga" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect x="1" y="1" width="1278" height="258" rx="16" fill="url(#bg)" stroke="var(--edge)" stroke-width="2"/>
+  <ellipse cx="1090" cy="130" rx="240" ry="140" fill="url(#glow)"/>
+
+  <!-- Mark: the package name, Open above and ChannelExtensions below a channel tube carrying items. -->
+  <g>
+    <text class="pk" x="126" y="80" text-anchor="middle">Open</text>
+    <rect class="tube" x="44" y="94" width="164" height="36" rx="18"/>
+    <rect class="it" x="60" y="104" width="16" height="16" rx="4" opacity=".45"/>
+    <rect class="it" x="88" y="104" width="16" height="16" rx="4" opacity=".7"/>
+    <rect class="it" x="116" y="104" width="16" height="16" rx="4"/>
+    <path class="wire" d="M150 112H190M182 105l8 7l-8 7" style="stroke: var(--a)"/>
+    <text class="pk" x="126" y="166" text-anchor="middle">ChannelExtensions</text>
+    <path class="rule" d="M248 74V172"/>
+  </g>
+
+  <text class="tag1" x="274" y="98">You write each <tspan class="acc">step.</tspan></text>
+  <text class="tag2" x="275" y="148">The extensions run the pipeline.</text>
+  <rect x="268" y="186" width="652" height="42" rx="10" class="gf"/>
+
+  <!-- Scene 1: read, fan out to four concurrent steps, batch, save. -->
+  <g class="sc sc1">
+    <text class="mono" x="286" y="213">reader<tspan class="acc">.PipeAsync</tspan>(4, Step)<tspan class="acc">.Batch</tspan>(100)<tspan class="acc">.ReadAllAsync</tspan>(Save)</text>
+
+    <rect class="tube" x="940" y="116" width="60" height="28" rx="14"/>
+    <rect class="it mv in" x="946" y="122" width="16" height="16" rx="4"/>
+    <rect class="it mv in" x="946" y="122" width="16" height="16" rx="4" style="animation-delay: -.8s"/>
+
+    <path class="wire" d="M1000 130C1010 130 1010 58 1020 58M1000 130C1010 130 1010 106 1020 106M1000 130C1010 130 1010 154 1020 154M1000 130C1010 130 1010 202 1020 202"/>
+    <rect class="tube" x="1020" y="46" width="76" height="24" rx="12"/>
+    <rect class="tube" x="1020" y="94" width="76" height="24" rx="12"/>
+    <rect class="tube" x="1020" y="142" width="76" height="24" rx="12"/>
+    <rect class="tube" x="1020" y="190" width="76" height="24" rx="12"/>
+    <rect class="it mv ln" x="1022" y="52" width="12" height="12" rx="3"/>
+    <rect class="it mv ln" x="1022" y="100" width="12" height="12" rx="3" style="animation-delay: -.6s"/>
+    <rect class="it mv ln" x="1022" y="148" width="12" height="12" rx="3" style="animation-delay: -1.5s"/>
+    <rect class="it mv ln" x="1022" y="196" width="12" height="12" rx="3" style="animation-delay: -2.1s"/>
+    <circle class="node" cx="1058" cy="58" r="9"/>
+    <circle class="node" cx="1058" cy="106" r="9"/>
+    <circle class="node" cx="1058" cy="154" r="9"/>
+    <circle class="node" cx="1058" cy="202" r="9"/>
+    <path class="wire" d="M1096 58C1106 58 1106 130 1116 130M1096 106C1106 106 1106 130 1116 130M1096 154C1106 154 1106 130 1116 130M1096 202C1106 202 1106 130 1116 130"/>
+
+    <rect class="gf" x="1116" y="99" width="62" height="62" rx="10"/>
+    <rect class="bc mv bf" x="1123" y="106" width="12" height="12" rx="3"/>
+    <rect class="bc mv bf" x="1141" y="106" width="12" height="12" rx="3" style="animation-delay: .3s"/>
+    <rect class="bc mv bf" x="1159" y="106" width="12" height="12" rx="3" style="animation-delay: .6s"/>
+    <rect class="bc mv bf" x="1123" y="124" width="12" height="12" rx="3" style="animation-delay: .9s"/>
+    <rect class="bc mv bf" x="1141" y="124" width="12" height="12" rx="3" style="animation-delay: 1.2s"/>
+    <rect class="bc mv bf" x="1159" y="124" width="12" height="12" rx="3" style="animation-delay: 1.5s"/>
+    <rect class="bc mv bf" x="1123" y="142" width="12" height="12" rx="3" style="animation-delay: 1.8s"/>
+    <rect class="bc mv bf" x="1141" y="142" width="12" height="12" rx="3" style="animation-delay: 2.1s"/>
+    <rect class="bc mv bf" x="1159" y="142" width="12" height="12" rx="3" style="animation-delay: 2.4s"/>
+
+    <path class="wire" d="M1178 130H1200"/>
+    <rect class="tube" x="1200" y="116" width="56" height="28" rx="14"/>
+    <rect class="bc mv sh" x="1180" y="123" width="14" height="14" rx="3"/>
+    <circle class="node" cx="1236" cy="130" r="9"/>
+
+    <text class="word" x="970" y="106" text-anchor="middle">Read</text>
+    <text class="word" x="1058" y="36" text-anchor="middle">Pipe ×4</text>
+    <text class="word" x="1147" y="89" text-anchor="middle">Batch</text>
+    <text class="word" x="1236" y="106" text-anchor="middle">Save</text>
+  </g>
+
+  <!-- Scene 2: read, drop unwanted items, reshape the rest, save. -->
+  <g class="sc sc2">
+    <text class="mono" x="286" y="213">reader<tspan class="acc">.Filter</tspan>(Keep)<tspan class="acc">.Transform</tspan>(Shape)<tspan class="acc">.ReadAllAsync</tspan>(Save)</text>
+
+    <rect class="tube" x="940" y="116" width="316" height="28" rx="14"/>
+    <rect class="it mv kp" x="946" y="123" width="14" height="14" rx="3"/>
+    <rect class="it mv kp" x="946" y="123" width="14" height="14" rx="3" style="animation-delay: -1.5s"/>
+    <rect class="it mv dr" x="946" y="123" width="14" height="14" rx="3" style="animation-delay: -.75s"/>
+    <rect class="it mv dr" x="946" y="123" width="14" height="14" rx="3" style="animation-delay: -2.25s"/>
+    <circle class="bc mv sp" cx="1130" cy="130" r="7"/>
+    <circle class="bc mv sp" cx="1130" cy="130" r="7" style="animation-delay: -1.5s"/>
+    <polygon class="node" points="1026,119 1037,130 1026,141 1015,130"/>
+    <circle class="node" cx="1114" cy="130" r="10"/>
+    <circle class="node" cx="1222" cy="130" r="9"/>
+
+    <text class="word" x="970" y="106" text-anchor="middle">Read</text>
+    <text class="word" x="1026" y="106" text-anchor="middle">Filter</text>
+    <text class="word" x="1114" y="106" text-anchor="middle">Transform</text>
+    <text class="word" x="1222" y="106" text-anchor="middle">Save</text>
+  </g>
+
+  <!-- Slide position. -->
+  <circle class="dot" cx="1090" cy="240" r="4"/>
+  <circle class="dot" cx="1106" cy="240" r="4"/>
+  <circle class="dot on on1" cx="1090" cy="240" r="4"/>
+  <circle class="dot on on2" cx="1106" cy="240" r="4"/>
+</svg>

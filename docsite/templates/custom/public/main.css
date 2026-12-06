@@ -1,0 +1,5 @@
+/* Space between the logo and the site name in the header brand (the logo img butts against the text otherwise). */
+.navbar-brand #logo { margin-inline-end: 0.5em; }
+/* Diagrams (docsite/images/*.svg) draw their own background card; on a narrow screen they keep a readable width and scroll sideways. */
+.diagram { overflow-x: auto; margin: 1rem 0; }
+.diagram img { display: block; width: 100%; min-width: 520px; max-width: 880px; height: auto; }

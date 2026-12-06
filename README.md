@@ -1,196 +1,54 @@
 # Open.ChannelExtensions
 
+![Open.ChannelExtensions: You write each step. The extensions run the pipeline.](https://raw.githubusercontent.com/Open-NET-Libraries/Open.ChannelExtensions/master/docsite/images/hero.svg)
+
 [![NuGet](https://img.shields.io/nuget/v/Open.ChannelExtensions.svg?style=flat)](https://www.nuget.org/packages/Open.ChannelExtensions/)
+[![Docs](https://github.com/Open-NET-Libraries/Open.ChannelExtensions/actions/workflows/docs.yml/badge.svg)](https://github.com/Open-NET-Libraries/Open.ChannelExtensions/actions/workflows/docs.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Open-NET-Libraries/Open.ChannelExtensions/blob/master/LICENSE)
 
-A set of extensions for optimizing/simplifying System.Threading.Channels usage.
+Extension methods for `System.Threading.Channels`: read, write, pipe, filter, batch and join channels with one call each, with a concurrency limit and bounded buffers where you want them, and completion and errors passed down the pipeline for you.
 
-[Click here for detailed documentation.](https://open-net-libraries.github.io/Open.ChannelExtensions/api/Open.ChannelExtensions.Extensions.html#methods)
+**[Documentation](https://open-net-libraries.github.io/Open.ChannelExtensions/)** · [Getting started](https://open-net-libraries.github.io/Open.ChannelExtensions/articles/getting-started.html) · [API reference](https://open-net-libraries.github.io/Open.ChannelExtensions/api/index.html) · [Release notes](https://open-net-libraries.github.io/Open.ChannelExtensions/articles/release-notes.html)
 
-## Highlights
+## Example
 
-### Read & Write
-
-*With optional concurrency levels.*
-
-* Reading all entries in a channel.
-* Writing all entries from a source to a channel.
-* Piping (consuming) all entries to a buffer (channel).
-* `.AsAsyncEnumerable()` (`IAsyncEnumerable`) support for .NET Standard 2.1+ and .NET Core 3+
-
-### Special `ChannelReader` Operations
-
-* `Filter`: reads from the channel until a match is found.
-* `Transform`: applies a transform function upon successfully reading an item from the channel.
-* `Batch`: attempts to group items into a `List<T>` (or a `Queue<T>`) before being available for reading.
-* `Join`: combines batches into a single channel.
-
----
-## Installation
-
-```nuget
-Install-Package Open.ChannelExtensions
-```
----
-
-## Examples
-
-Being able to define an asynchronous pipeline with best practice usage using simple expressive syntax:
+Charge 1,000 orders, four at a time, and save the receipts 100 at a time:
 
 ```cs
-await Channel
-    .CreateBounded<T>(10)
-    .SourceAsync(source /* IEnumerable<Task<T>> */)
-    .PipeAsync(
-        maxConcurrency: 2,
-        capacity: 5,
-        transform: asyncTransform01)
-    .Pipe(transform02, /* capacity */ 3)
-    .ReadAllAsync(finalTransformedValue => {
-        // Do something async with each final value.
-    });
+long batches = await Orders(1000)
+    .ToChannel(capacity: 100, singleReader: true)
+    .PipeAsync(maxConcurrency: 4, ChargeAsync, capacity: 100)
+    .Batch(100)
+    .ReadAllAsync(SaveAsync);
 ```
+
+`ChargeAsync` and `SaveAsync` are your own methods. The orders and the receipts each get a channel that holds at most 100, the last batch is released when the orders run out, and the `await` ends when it is saved.
+
+Or skip the test orders, charge the rest and save each receipt:
 
 ```cs
-await source /* IEnumerable<T> */
-    .ToChannel(boundedSize: 10, singleReader: true)
-    .PipeAsync(asyncTransform01, /* capacity */ 5)
-    .Pipe(
-        maxConcurrency: 2,
-        capacity: 3,
-        transform: transform02)
-    .ReadAll(finalTransformedValue => {
-        // Do something with each final value.
-    });
+long saved = await Orders(1000)
+    .ToChannel()
+    .Filter(order => !order.IsTest)
+    .Transform(Charge)
+    .ReadAll(Save);
 ```
 
-### Reading (until the channel is closed)
+## What's in it
 
-#### One by one read each entry from the channel
+| | |
+|---|---|
+| **Read** | `ReadAll`, `ReadAllAsync`, `ReadAllConcurrentlyAsync`, `ReadUntilCancelled`, `AsAsyncEnumerable`, `ToListAsync` |
+| **Write** | `ToChannel`, `Source`, `SourceAsync`, `WriteAll`, `WriteAllAsync`, `WriteAllConcurrentlyAsync` |
+| **Pipe** | `Pipe`, `PipeAsync`, `TaskPipeAsync`, `PipeFilter`, `PipeTo` |
+| **Shape** | `Filter`, `Transform`, `OfType`, `Batch` (with `WithTimeout` and `ForceBatch`), `BatchAsMemory`, `Join`, `Merge` |
 
-```cs
-await channel.ReadAll(
-    entry => { /* Processing Code */ });
+Every example in the [documentation](https://open-net-libraries.github.io/Open.ChannelExtensions/) is compiled, run and checked before the site is published.
+
+## Install
+
+```shell
+dotnet add package Open.ChannelExtensions
 ```
 
-```cs
-await channel.ReadAll(
-    (entry, index) => { /* Processing Code */ });
-```
-
-```cs
-await channel.ReadAllAsync(
-    async entry => { await /* Processing Code */ });
-```
-
-```cs
-await channel.ReadAllAsync(
-    async (entry, index) => { await /* Processing Code */ });
-```
-
-#### Read concurrently each entry from the channel
-
-```cs
-await channel.ReadAllConcurrently(
-    maxConcurrency,
-    entry => { /* Processing Code */ });
-```
-
-```cs
-await channel.ReadAllConcurrentlyAsync(
-    maxConcurrency,
-    async entry => { await /* Processing Code */ });
-```
-
-### Writing
-
-If `complete` is `true`, the channel will be closed when the source is empty.
-
-#### Dump a source enumeration into the channel
-
-```cs
-// source can be any IEnumerable<T>.
-await channel.WriteAll(source, complete: true);
-```
-
-```cs
-// source can be any IEnumerable<Task<T>> or IEnumerable<ValueTask<T>>.
-await channel.WriteAllAsync(source, complete: true);
-```
-
-#### Synchronize reading from the source and process the results concurrently
-
-```cs
-// source can be any IEnumerable<Task<T>> or IEnumerable<ValueTask<T>>.
-await channel.WriteAllConcurrentlyAsync(
-    maxConcurrency, source, complete: true);
-```
-
-### Filter & Transform
-
-Both of these extensions operate synchronously after an item is read from the channel.
-> Any predicate or selector function must trap errors of the downstream read will fail and data may not be recoverable.
-
-```cs
-// Filter and transform when reading.
-channel.Reader
-    .Filter(predicate) // .Where()
-    .Transform(selector) // .Select()
-    .ReadAllAsync(async value => {/*...*/});
-```
-
-### Batching
-
-```cs
-values.Reader
-    .Batch(10 /*batch size*/) // Groups into List<T>.
-    .WithTimeout(1000) // Any non-empty batches are flushed every second.
-    .ReadAllAsync(async batch => {/*...*/});
-```
-
-### Joining
-
-The inverse of batching.
-
-```cs
-batches.Reader
-    .Join() // Combines the batches into a single channel.
-    .ReadAllAsync(async value => {/*...*/});
-```
-
-### Pipelining / Transforming
-
-#### Transform and buffer entries
-
-```cs
-// Transform values in a source channel to new unbounded channel.
-var transformed = channel.Pipe(
-    async value => /* transformation */);
-```
-
-```cs
-// Transform values in a source channel to new unbounded channel with a max concurrency of X.
-const int X = 4;
-var transformed = channel.Pipe(
-    X, async value => /* transformation */);
-```
-
-```cs
-// Transform values in a source channel to new bounded channel bound of N entries.
-const int N = 5;
-var transformed = channel.Pipe(
-    async value => /* transformation */, N);
-```
-
-```cs
-// Transform values in a source channel to new bounded channel bound of N entries with a max concurrency of X.
-const int X = 4;
-const int N = 5;
-var transformed = channel.Pipe(
-    X, async value => /* transformation */, N);
-
-// or
-transformed = channel.Pipe(
-    maxConcurrency: X,
-    capacity: N,
-    transform: async value => /* transformation */);
-```
+Targets .NET Standard 2.0 and 2.1, .NET 6, 8, 9, 10 and 11.
