@@ -19,9 +19,11 @@ public static class BasicTests
 		ChannelReader<int> reader = range
 			.ToChannel(singleReader: true, deferredExecution: true);
 
-		_ = reader.ReadAll(i => result.Add(i), true);
+		ValueTask<long> read = reader.ReadAll(i => result.Add(i), true);
 
 		await reader.Completion;
+		// Completion can finish as the last item is taken, before the receiver has added it. Wait for the read itself.
+		await read;
 		sw.Stop();
 
 		Console.WriteLine("ReadAll(): {0}", sw.Elapsed);
