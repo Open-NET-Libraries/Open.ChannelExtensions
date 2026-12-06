@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<TargetFrameworks>netstandard2.0; netstandard2.1; net6.0; net8.0; net9.0; net10.0;</TargetFrameworks>
+		<TargetFrameworks>netstandard2.0; netstandard2.1; net6.0; net8.0; net9.0; net10.0; net11.0;</TargetFrameworks>
 		<LangVersion>latest</LangVersion>
 		<EnableNETAnalyzers>true</EnableNETAnalyzers>
 		<AnalysisMode>AllEnabledByDefault</AnalysisMode>
@@ -22,8 +22,8 @@
 		<RepositoryType>git</RepositoryType>
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
-		<Version>10.0.0</Version>
-		<PackageReleaseNotes>Lowered .NET Standard 2.0/2.1 dependency versions to 6.0.0 to reduce minimum requirements for consumers.</PackageReleaseNotes>
+		<Version>11.0.0</Version>
+		<PackageReleaseNotes>Adds a .NET 11 target. Updates every dependency to its newest version; .NET Standard consumers (including .NET Framework) now get the 11.0.0 System packages. No API or behavior changes.</PackageReleaseNotes>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<PublishRepositoryUrl>true</PublishRepositoryUrl>
 		<IncludeSymbols>true</IncludeSymbols>
@@ -32,11 +32,13 @@
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<!-- Don't enforce collection expressions as they don't work in .NET 6. -->
 		<NoWarn>IDE0130;IDE0301;IDE0303;IDE0304;IDE0079;</NoWarn>
+		<!-- CA1724: the public type name Extensions has shipped for years. Renaming it would break callers; it has never caused a conflict. -->
+		<NoWarn>$(NoWarn);CA1724</NoWarn>
+		<!-- Package validation: every pack checks the public API against 10.0.0, strictly (additions count too). CompatibilitySuppressions.xml lists the two known differences between targets inside the package. -->
+		<EnablePackageValidation>true</EnablePackageValidation>
+		<PackageValidationBaselineVersion>10.0.0</PackageValidationBaselineVersion>
+		<ApiCompatStrictMode>true</ApiCompatStrictMode>
 	</PropertyGroup>
-
-	<ItemGroup>
-		<PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.300" PrivateAssets="All" />
-	</ItemGroup>
 
 	<ItemGroup>
 		<None Include="..\README.md">
@@ -49,14 +51,14 @@
 		</None>
 	</ItemGroup>
 
-	<!-- Minimum version only (not exact-pinned): keeps the floor low so netstandard consumers aren't forced to a newer minimum, while still allowing their own app's dependency graph to resolve a higher version if needed. -->
+	<!-- Each target gets the newest version it supports. These are built into .NET 6 and later. -->
 	<ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0' or '$(TargetFramework)' == 'netstandard2.1'">
-		<PackageReference Include="System.Threading.Channels" Version="6.0.0" />
-		<PackageReference Include="System.Collections.Immutable" Version="6.0.0" />
+		<PackageReference Include="System.Threading.Channels" Version="11.0.0" />
+		<PackageReference Include="System.Collections.Immutable" Version="11.0.0" />
 	</ItemGroup>
 
 	<ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0' ">
-		<PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="6.0.0" />
+		<PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="11.0.0" />
 	</ItemGroup>
 
 	<!-- Disable the nullable warnings when compiling for .NET Standard 2.0 -->

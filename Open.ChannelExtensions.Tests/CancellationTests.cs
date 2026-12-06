@@ -91,7 +91,8 @@ public static class CancellationTests
 		}
 		catch (Exception ex)
 		{
-			Assert.IsType<OperationCanceledException>(ex);
+			// Cancellation can surface as OperationCanceledException or its subclass TaskCanceledException, depending on timing.
+			Assert.IsAssignableFrom<OperationCanceledException>(ex);
 		}
 
 		Assert.Equal(1, count);
