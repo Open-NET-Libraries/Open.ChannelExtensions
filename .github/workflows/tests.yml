@@ -57,6 +57,7 @@ jobs:
         with:
           name: trx-${{ matrix.name }}
           path: TestResults/${{ matrix.name }}/*.trx
+          if-no-files-found: error
 
   build:
     name: Build every project and target
