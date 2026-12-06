@@ -23,7 +23,7 @@
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<Version>11.0.0</Version>
-		<PackageReleaseNotes>Adds a .NET 11 target. Updates every dependency to its newest version; .NET Standard consumers (including .NET Framework) now get the 11.0.0 System packages. No API or behavior changes.</PackageReleaseNotes>
+		<PackageReleaseNotes>Adds a .NET 11 target. Updates every dependency to its newest version; .NET Standard consumers (including .NET Framework) now get the 11.0.0 System packages. No public API change. Batch, BatchToQueues, BatchAsMemory and Join no longer spin a CPU core while their source has finished but not yet completed; they now wait.</PackageReleaseNotes>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<PublishRepositoryUrl>true</PublishRepositoryUrl>
 		<IncludeSymbols>true</IncludeSymbols>
