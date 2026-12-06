@@ -1,0 +1,4 @@
+# The samples are shown on the docs site and in the README, so they use spaces: a tab would render 8 columns wide there.
+[*.cs]
+indent_style = space
+indent_size = 4

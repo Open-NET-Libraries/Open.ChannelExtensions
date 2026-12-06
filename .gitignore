@@ -329,3 +329,8 @@ ASALocalRun/
 # MFractors (Xamarin productivity tool) working folder 
 .mfractor/
 /Open.ChannelExtensions/nuget.config
+
+# DocFX output and generated API metadata (rebuilt by .github/workflows/docs.yml)
+docsite/_site/
+docsite/api/*.yml
+docsite/api/.manifest

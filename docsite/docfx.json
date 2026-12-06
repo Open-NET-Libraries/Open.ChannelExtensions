@@ -1,0 +1,65 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dotnet/docfx/main/schemas/docfx.schema.json",
+  "metadata": [
+    {
+      "src": [
+        {
+          "src": "../Open.ChannelExtensions",
+          "files": [ "Open.ChannelExtensions.csproj" ]
+        }
+      ],
+      "output": "api",
+      "properties": {
+        "TargetFramework": "net10.0"
+      },
+      "namespaceLayout": "flattened",
+      "memberLayout": "separatePages",
+      "enumSortOrder": "declaringOrder"
+    }
+  ],
+  "build": {
+    "content": [
+      {
+        "files": [
+          "toc.yml",
+          "index.md",
+          "api/**/*.yml",
+          "api/index.md",
+          "articles/**/*.md",
+          "articles/**/toc.yml"
+        ]
+      }
+    ],
+    "resource": [
+      {
+        "files": [ "images/**" ]
+      }
+    ],
+    "overwrite": [
+      {
+        "files": [ "api/overview/*.md" ]
+      }
+    ],
+    "output": "_site",
+    "template": [ "default", "modern", "templates/custom" ],
+    "globalMetadata": {
+      "_appName": "Open.ChannelExtensions",
+      "_appTitle": "Open.ChannelExtensions",
+      "_appFooter": "<span>Open.ChannelExtensions &middot; MIT license &middot; built from <code>master</code> by GitHub Actions</span>",
+      "_appLogoPath": "images/logo.png",
+      "_appFaviconPath": "images/favicon.png",
+      "_enableSearch": true,
+      "_gitContribute": {
+        "repo": "https://github.com/Open-NET-Libraries/Open.ChannelExtensions",
+        "branch": "master"
+      },
+      "_lang": "en"
+    },
+    "sitemap": {
+      "baseUrl": "https://open-net-libraries.github.io/Open.ChannelExtensions/",
+      "priority": 0.5,
+      "changefreq": "monthly"
+    },
+    "postProcessors": [ "ExtractSearchIndex" ]
+  }
+}

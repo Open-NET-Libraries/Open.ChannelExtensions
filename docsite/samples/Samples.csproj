@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!--
+		Every code block on the docs site and in the README is copied from this project, so the examples are
+		compiled against the library source, and Program.cs runs them and checks what they produce.
+		It is intentionally NOT part of the solution file: the docs workflow builds and runs it directly.
+	-->
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net11.0</TargetFramework>
+		<LangVersion>latest</LangVersion>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<RootNamespace>Samples</RootNamespace>
+		<IsPackable>false</IsPackable>
+		<GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<Using Include="System.Threading.Channels" />
+		<Using Include="Open.ChannelExtensions" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\Open.ChannelExtensions\Open.ChannelExtensions.csproj" />
+	</ItemGroup>
+
+</Project>
