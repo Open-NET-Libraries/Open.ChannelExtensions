@@ -486,8 +486,8 @@ public static class BasicTests
 
 		Assert.Equal(each, even.Count);
 		Assert.Equal(each, odd.Count);
-		Assert.All(even, e => Assert.True(e % 2 == 0));
-		Assert.All(odd, e => Assert.True(e % 2 != 0));
+		Assert.All(even, e => Assert.Equal(0, e % 2));
+		Assert.All(odd, e => Assert.NotEqual(0, e % 2));
 	}
 
 	[Fact]
@@ -514,8 +514,8 @@ public static class BasicTests
 
 		Assert.Equal(each, even.Count);
 		Assert.Equal(each, odd.Count);
-		Assert.All(even, e => Assert.True(e % 2 == 0));
-		Assert.All(odd, e => Assert.True(e % 2 != 0));
+		Assert.All(even, e => Assert.Equal(0, e % 2));
+		Assert.All(odd, e => Assert.NotEqual(0, e % 2));
 	}
 
 	[Fact]

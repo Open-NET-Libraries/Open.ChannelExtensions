@@ -14,7 +14,7 @@ public static class HangReproTest
 		// Timeout should flush the remaining 25 items
 		var items = Enumerable.Range(0, 75);
 		var batches = new List<int>();
-		
+
 		await items
 			.ToChannel(singleReader: true)
 			.Batch(50)
@@ -82,8 +82,8 @@ public static class HangReproTest
 					{
 						break;
 					}
-					
-					completedIterations[x] += 1;
+
+					completedIterations[x]++;
 				}
 			})).ToArray();
 
@@ -92,8 +92,8 @@ public static class HangReproTest
 		Assert.All(completedIterations, (count, index) =>
 		{
 			var elapsedSinceLastProcessedBatch = Stopwatch.GetElapsedTime(lastProcessedBatchTs[index]);
-			
-			Assert.True(count == iterations, 
+
+			Assert.True(count == iterations,
 				$"Reader completed {count}/{iterations} iterations. " +
 				$"Time since last processed batch: {elapsedSinceLastProcessedBatch}");
 		});

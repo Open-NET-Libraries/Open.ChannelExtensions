@@ -85,8 +85,8 @@ public static class ExceptionTests
 			}
 			catch (Exception ex)
 			{
-				Assert.IsType<AggregateException>(ex);
-				Assert.IsType<TestException>(((AggregateException)ex).InnerException);
+				var typed = Assert.IsType<AggregateException>(ex);
+				Assert.IsType<TestException>(typed.InnerException);
 				throw;
 			}
 		});

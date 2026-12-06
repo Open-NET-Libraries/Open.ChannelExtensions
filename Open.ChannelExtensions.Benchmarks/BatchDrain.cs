@@ -35,8 +35,8 @@ public class BatchDrain
 		_listPool.Clear();
 		_queuePool.Clear();
 
-		_listPool.Enqueue(new List<int>(BatchSize));
-		_listPool.Enqueue(new List<int>(BatchSize));
+		_listPool.Enqueue([with(BatchSize)]);
+		_listPool.Enqueue([with(BatchSize)]);
 		_queuePool.Enqueue(new Queue<int>(BatchSize));
 		_queuePool.Enqueue(new Queue<int>(BatchSize));
 	}

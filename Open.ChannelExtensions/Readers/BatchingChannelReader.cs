@@ -95,7 +95,7 @@ public abstract class BatchingChannelReader<T, TBatch>
 
 	private void TryUpdateTimer(long timeout)
 	{
-		var t = _timer;;
+		var t = _timer;
 		if (t is null) return;
 
 		try
@@ -199,7 +199,7 @@ public abstract class BatchingChannelReader<T, TBatch>
 			if (!flush || c is null)
 				goto finalizeTimer;
 
-			flushBatch:
+		flushBatch:
 
 			TrimBatch(ref c, false);
 			Emit(ref c);
@@ -319,7 +319,7 @@ public class BatchingChannelReader<T>(
 	bool syncCont = false,
 	Func<int, List<T>>? batchFactory = null)
 	: BatchingChannelReader<T, List<T>>(
-		batchFactory ?? (static capacity => new List<T>(capacity)),
+		batchFactory ?? (static capacity => [with(capacity)]),
 		source,
 		batchSize,
 		singleReader,

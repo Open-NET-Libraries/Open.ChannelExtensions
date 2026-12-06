@@ -30,7 +30,7 @@ public enum CompleteAt
 /// </summary>
 public sealed class ScriptedSource<T> : ChannelReader<T>
 {
-	private readonly object _sync = new();
+	private readonly Lock _sync = new();
 	private readonly Queue<T> _items;
 	private readonly CompleteAt _completeAt;
 	private readonly Exception? _fault;
@@ -40,6 +40,7 @@ public sealed class ScriptedSource<T> : ChannelReader<T>
 	private int _endAnswers;
 	private int _emptyReads;
 
+	///<summary>Constructs a ScriptedSource</summary>
 	/// <param name="items">The items, in order.</param>
 	/// <param name="completeAt">When <see cref="Completion"/> completes.</param>
 	/// <param name="fault">If set, the source ends with this exception instead of finishing cleanly.</param>
@@ -92,8 +93,8 @@ public sealed class ScriptedSource<T> : ChannelReader<T>
 			}
 
 			_emptyReads++;
-			if ((_completeAt == CompleteAt.FirstEmptyRead && _emptyReads == 1)
-			|| (_completeAt == CompleteAt.SecondEmptyRead && _emptyReads == 2))
+			if (_completeAt == CompleteAt.FirstEmptyRead && _emptyReads == 1
+			|| _completeAt == CompleteAt.SecondEmptyRead && _emptyReads == 2)
 			{
 				Finish();
 			}

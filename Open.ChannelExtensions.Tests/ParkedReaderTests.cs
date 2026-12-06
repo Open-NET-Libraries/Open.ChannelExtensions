@@ -20,6 +20,9 @@ public static class ParkedReaderTests
 
 	private static readonly CompleteAt[] AllPoints =
 		[CompleteAt.LastItemRead, CompleteAt.FirstFalseWait, CompleteAt.FirstEmptyRead, CompleteAt.SecondEmptyRead, CompleteAt.Manual];
+	private static readonly int[] expectedArray01 = [0, 1];
+	private static readonly int[] expectedArray3331 = [3, 3, 3, 1];
+	private static readonly int[] expectedArray012 = [0, 1, 2];
 
 	// T1: every reader type, item count, completion point and reader setting.
 	public static TheoryData<ReaderKind, int, CompleteAt, bool, bool> CompletionPoints()
@@ -114,7 +117,7 @@ public static class ParkedReaderTests
 		}, CancellationToken.None, TaskCreationOptions.None, pair.ExclusiveScheduler).Unwrap().WaitAsync(Watchdog);
 
 		Assert.False(more);
-		if (items != 0) Assert.Equal(new[] { 0, 1 }, firstBatch);
+		if (items != 0) Assert.Equal(expectedArray01, firstBatch);
 	}
 
 	/// <summary>
@@ -229,7 +232,7 @@ public static class ParkedReaderTests
 			source.Finish();
 
 			List<int[]>[] results = await Task.WhenAll(loops).WaitAsync(Watchdog);
-			Assert.Equal(new[] { 0, 1, 2 }, results.SelectMany(r => r).SelectMany(i => i).Order());
+			Assert.Equal(expectedArray012, results.SelectMany(r => r).SelectMany(i => i).Order());
 			await reader.Completion.WaitAsync(Watchdog);
 		}
 		else
@@ -242,8 +245,8 @@ public static class ParkedReaderTests
 
 			List<int[]>[] results = await Task.WhenAll(loops).WaitAsync(Watchdog);
 			int[][] batches = results.SelectMany(r => r).ToArray();
-			Assert.Single(batches);
-			Assert.Equal(new[] { 0, 1, 2 }, batches[0]);
+			var item = Assert.Single(batches);
+			Assert.Equal(expectedArray012, item);
 			await reader.Completion.WaitAsync(Watchdog);
 		}
 	}
@@ -259,7 +262,7 @@ public static class ParkedReaderTests
 
 		Assert.True(await reader.WaitToReadAsync().AsTask().WaitAsync(Watchdog));
 		Assert.True(reader.TryRead(out List<int>? batch));
-		Assert.Equal(new[] { 0, 1, 2 }, batch);
+		Assert.Equal(expectedArray012, batch);
 		Assert.False(source.Completion.IsCompleted);
 		Assert.True(source.WaitCalls <= 4, $"The source was asked {source.WaitCalls} times.");
 
@@ -282,7 +285,7 @@ public static class ParkedReaderTests
 		Assert.True(reader.ForceBatch());
 		Assert.True(await wait.WaitAsync(Watchdog));
 		Assert.True(reader.TryRead(out List<int>? batch));
-		Assert.Equal(new[] { 0, 1, 2 }, batch);
+		Assert.Equal(expectedArray012, batch);
 		Assert.True(source.WaitCalls <= 3, $"The source was asked {source.WaitCalls} times.");
 
 		source.Finish();
@@ -384,7 +387,7 @@ public static class ParkedReaderTests
 			{
 			}
 
-			Assert.Equal(new[] { 0, 1, 2 }, items.SelectMany(i => i));
+			Assert.Equal(expectedArray012, items.SelectMany(i => i));
 		}
 	}
 
@@ -405,7 +408,7 @@ public static class ParkedReaderTests
 
 		List<int[]> batches = await drain.WaitAsync(Watchdog);
 		Assert.Equal(Enumerable.Range(0, count), batches.SelectMany(b => b));
-		Assert.Equal(new[] { 3, 3, 3, 1 }, batches.Select(b => b.Length));
+		Assert.Equal(expectedArray3331, batches.Select(b => b.Length));
 		await reader.Completion.WaitAsync(Watchdog);
 		Assert.True(source.WaitCalls <= 6, $"The source was asked {source.WaitCalls} times.");
 	}
@@ -470,11 +473,11 @@ public static class ParkedReaderTests
 
 	private static bool Contains(Exception ex, Exception target)
 		=> ex == target
-		|| (ex is AggregateException agg && agg.InnerExceptions.Any(e => Contains(e, target)))
-		|| (ex.InnerException is not null && Contains(ex.InnerException, target));
+		|| ex is AggregateException agg && agg.InnerExceptions.Any(e => Contains(e, target))
+		|| ex.InnerException is not null && Contains(ex.InnerException, target);
 
 	private static bool Contains<TException>(Exception ex) where TException : Exception
 		=> ex is TException
-		|| (ex is AggregateException agg && agg.InnerExceptions.Any(Contains<TException>))
-		|| (ex.InnerException is not null && Contains<TException>(ex.InnerException));
+		|| ex is AggregateException agg && agg.InnerExceptions.Any(Contains<TException>)
+		|| ex.InnerException is not null && Contains<TException>(ex.InnerException);
 }
