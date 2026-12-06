@@ -1,0 +1,55 @@
+name: Tests
+
+# Runs the full test suite on every pull request and every push to master, on a small hosted runner (windows-latest, 4 vCPU),
+# in Release and in Debug (Debug.Assert is live there). The tests target net11.0.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One group per ref: a pull request's ref (refs/pull/N/merge) never equals master's, so a pull request run can never cancel a master run.
+# A newer push to a pull request cancels the older run; master and manual runs queue and are never cancelled.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+
+jobs:
+  test:
+    name: Test net11.0 ${{ matrix.configuration }}
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    strategy:
+      fail-fast: false
+      matrix:
+        configuration: [Release, Debug]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Run the tests (${{ matrix.configuration }})
+        # global.json opts dotnet test into the Microsoft Testing Platform, which xunit.v3 runs on.
+        run: dotnet test --project Open.ChannelExtensions.Tests -c ${{ matrix.configuration }} -p:GeneratePackageOnBuild=false --report-xunit-trx --results-directory TestResults
+
+      - name: Upload the TRX file
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: trx-net11.0-${{ matrix.configuration }}
+          path: TestResults/*.trx
+          if-no-files-found: error
