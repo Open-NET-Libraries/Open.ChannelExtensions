@@ -3,3 +3,8 @@
 /* Diagrams (docsite/images/*.svg) draw their own background card; on a narrow screen they keep a readable width and scroll sideways. */
 .diagram { overflow-x: auto; margin: 1rem 0; }
 .diagram img { display: block; width: 100%; min-width: 520px; max-width: 880px; height: auto; }
+/* Theme-aware images: docsite/tools/New-ThemeVariants.ps1 writes a light and a dark copy of each banner and diagram,
+   and the page shows the one that matches the site's theme switch (DocFX sets data-bs-theme on <html>). */
+[data-bs-theme="dark"] .themed-light, [data-bs-theme="light"] .themed-dark { display: none; }
+.banner { margin: 1rem 0; }
+.banner img { display: block; width: 100%; height: auto; }
