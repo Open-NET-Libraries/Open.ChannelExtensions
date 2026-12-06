@@ -249,7 +249,8 @@ public abstract class BatchingChannelReader<T, TBatch>
 		}
 
 		// WhenAny will not throw when a task is cancelled.
-		await Task.WhenAny(s.AsTask(), b).ConfigureAwait(false);
+		Task<bool> sourceWait = s.AsTask();
+		await Task.WhenAny(sourceWait, b).ConfigureAwait(false);
 		if (b.IsCompleted) // Assuming it was bufferWait that completed.
 		{
 			await tokenSource.CancelAsync().ConfigureAwait(false);
@@ -259,6 +260,12 @@ public abstract class BatchingChannelReader<T, TBatch>
 		TryPipeItems(false);
 
 		if (b.IsCompleted || token.IsCancellationRequested)
+			return await b.ConfigureAwait(false);
+
+		// The source has no more items (or failed): asking again would answer at once, every time.
+		// Wait for the buffer instead. The source's completion continuation completes it.
+		// sourceWait is complete here (WhenAny returned and b is not), so this await does not wait.
+		if (sourceWait.Status != TaskStatus.RanToCompletion || !await sourceWait.ConfigureAwait(false))
 			return await b.ConfigureAwait(false);
 
 		goto start;
