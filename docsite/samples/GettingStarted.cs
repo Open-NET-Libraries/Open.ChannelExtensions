@@ -9,7 +9,7 @@ public static class GettingStarted
     {
         #region first_pipeline
         long batches = await Orders(1000)
-            .ToChannel(capacity: 100, singleReader: true)
+            .ToChannel(capacity: 100)
             .PipeAsync(maxConcurrency: 4, ChargeAsync, capacity: 100)
             .Batch(100)
             .ReadAllAsync(SaveAsync);

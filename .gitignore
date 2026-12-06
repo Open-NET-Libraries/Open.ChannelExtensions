@@ -334,3 +334,4 @@ ASALocalRun/
 docsite/_site/
 docsite/api/*.yml
 docsite/api/.manifest
+docsite/images/themed/

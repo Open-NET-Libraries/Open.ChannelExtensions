@@ -8,7 +8,9 @@
 
 Extension methods for `System.Threading.Channels`: read, write, pipe, filter, batch and join channels with one call each, with a concurrency limit and bounded buffers where you want them, and completion and errors passed down the pipeline for you.
 
-**[Documentation](https://open-net-libraries.github.io/Open.ChannelExtensions/)** · [Getting started](https://open-net-libraries.github.io/Open.ChannelExtensions/articles/getting-started.html) · [API reference](https://open-net-libraries.github.io/Open.ChannelExtensions/api/index.html) · [Release notes](https://open-net-libraries.github.io/Open.ChannelExtensions/articles/release-notes.html)
+**[Documentation](https://open-net-libraries.github.io/Open.ChannelExtensions/)** · [Getting started](https://open-net-libraries.github.io/Open.ChannelExtensions/articles/getting-started.html) · [Before and after](https://open-net-libraries.github.io/Open.ChannelExtensions/articles/before-and-after.html) · [API reference](https://open-net-libraries.github.io/Open.ChannelExtensions/api/index.html) · [Release notes](https://open-net-libraries.github.io/Open.ChannelExtensions/articles/release-notes.html)
+
+![The features of Open.ChannelExtensions v11, one slide at a time.](https://raw.githubusercontent.com/Open-NET-Libraries/Open.ChannelExtensions/master/docsite/images/feature-slideshow.svg)
 
 ## Example
 
@@ -16,13 +18,13 @@ Charge 1,000 orders, four at a time, and save the receipts 100 at a time:
 
 ```cs
 long batches = await Orders(1000)
-    .ToChannel(capacity: 100, singleReader: true)
+    .ToChannel(capacity: 100)
     .PipeAsync(maxConcurrency: 4, ChargeAsync, capacity: 100)
     .Batch(100)
     .ReadAllAsync(SaveAsync);
 ```
 
-`ChargeAsync` and `SaveAsync` are your own methods. The orders and the receipts each get a channel that holds at most 100, the last batch is released when the orders run out, and the `await` ends when it is saved.
+`ChargeAsync` and `SaveAsync` are your own methods. The orders and the receipts each get a channel that holds at most 100, the last batch is released when the orders run out, and the `await` ends when it is saved. Written with `System.Threading.Channels` alone, the same pipeline takes 33 lines: see [Before and after](https://open-net-libraries.github.io/Open.ChannelExtensions/articles/before-and-after.html).
 
 Or skip the test orders, charge the rest and save each receipt:
 

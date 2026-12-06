@@ -28,6 +28,13 @@ await Run(async () =>
 });
 await Run(async () =>
 {
+    long batches = await BeforeAfter.Plain();
+    List<Receipt> receipts = Steps.Saved.Cast<List<Receipt>>().SelectMany(b => b).ToList();
+    Check(batches == 10 && receipts.Count == 1000 && receipts.Select(r => r.OrderId).Order().SequenceEqual(Enumerable.Range(1, 1000)),
+        "plain_pipeline does the same work as first_pipeline: 1,000 receipts in 10 batches");
+});
+await Run(async () =>
+{
     long saved = await GettingStarted.FilterAndTransform();
     Check(saved == 900 && Steps.Saved.Count == 900, "filter_transform skips the 100 test orders");
 });

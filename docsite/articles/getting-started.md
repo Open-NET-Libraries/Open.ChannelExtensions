@@ -16,7 +16,10 @@ Charge 1,000 orders, four at a time, and save the receipts 100 at a time:
 
 [!code-csharp[](../samples/GettingStarted.cs#first_pipeline)]
 
-<div class="diagram"><img src="../images/pipeline.svg" alt="The orders are written to a channel. Four charges run at once and write their receipts to a second channel. The batching reader gathers the receipts into lists of 100, and each list is saved." /></div>
+<div class="diagram">
+<img class="themed-light" src="../images/themed/pipeline-light.svg" alt="The orders are written to a channel. Four charges run at once and write their receipts to a second channel. The batching reader gathers the receipts into lists of 100, and each list is saved." />
+<img class="themed-dark" src="../images/themed/pipeline-dark.svg" alt="The orders are written to a channel. Four charges run at once and write their receipts to a second channel. The batching reader gathers the receipts into lists of 100, and each list is saved." />
+</div>
 
 Line by line:
 

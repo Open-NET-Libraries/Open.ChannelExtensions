@@ -48,6 +48,10 @@ jobs:
       - name: Run the samples (a failing sample fails the run)
         run: dotnet run --project docsite/samples/Samples.csproj -c Release --no-build
 
+      # The site's own light/dark switch shows the matching copy of each banner and diagram.
+      - name: Write the light and dark copies of the images
+        run: ./docsite/tools/New-ThemeVariants.ps1
+
       - name: Build the site
         run: |
           dotnet docfx docsite/docfx.json --log docfx-log.json
