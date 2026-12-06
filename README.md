@@ -1,6 +1,6 @@
 # Open.ChannelExtensions
 
-![Open.ChannelExtensions: You write each step. The extensions run the pipeline.](https://raw.githubusercontent.com/Open-NET-Libraries/Open.ChannelExtensions/master/docsite/images/hero.svg)
+[![Open.ChannelExtensions: You write each step. The extensions run the pipeline.](https://raw.githubusercontent.com/Open-NET-Libraries/Open.ChannelExtensions/master/docsite/images/hero.svg)](https://open-net-libraries.github.io/Open.ChannelExtensions/)
 
 [![NuGet](https://img.shields.io/nuget/v/Open.ChannelExtensions.svg?style=flat)](https://www.nuget.org/packages/Open.ChannelExtensions/)
 [![Docs](https://github.com/Open-NET-Libraries/Open.ChannelExtensions/actions/workflows/docs.yml/badge.svg)](https://github.com/Open-NET-Libraries/Open.ChannelExtensions/actions/workflows/docs.yml)
@@ -10,7 +10,7 @@ Extension methods for `System.Threading.Channels`: read, write, pipe, filter, ba
 
 **[Documentation](https://open-net-libraries.github.io/Open.ChannelExtensions/)** · [Getting started](https://open-net-libraries.github.io/Open.ChannelExtensions/articles/getting-started.html) · [Before and after](https://open-net-libraries.github.io/Open.ChannelExtensions/articles/before-and-after.html) · [API reference](https://open-net-libraries.github.io/Open.ChannelExtensions/api/index.html) · [Release notes](https://open-net-libraries.github.io/Open.ChannelExtensions/articles/release-notes.html)
 
-![The features of Open.ChannelExtensions v11, one slide at a time.](https://raw.githubusercontent.com/Open-NET-Libraries/Open.ChannelExtensions/master/docsite/images/feature-slideshow.svg)
+[![The features of Open.ChannelExtensions v11, one slide at a time.](https://raw.githubusercontent.com/Open-NET-Libraries/Open.ChannelExtensions/master/docsite/images/feature-slideshow.svg)](https://open-net-libraries.github.io/Open.ChannelExtensions/)
 
 ## Example
 
