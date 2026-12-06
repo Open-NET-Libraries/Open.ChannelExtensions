@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path="LICENSE" />
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="Open.ChannelExtensions.Benchmarks/Open.ChannelExtensions.Benchmarks.csproj" />
+  <Project Path="Open.ChannelExtensions.ComparisonTests/Open.ChannelExtensions.ComparisonTests.csproj" />
+  <Project Path="Open.ChannelExtensions.Tests/Open.ChannelExtensions.Tests.csproj" />
+  <Project Path="Open.ChannelExtensions/Open.ChannelExtensions.csproj" />
+</Solution>

@@ -42,7 +42,7 @@ jobs:
       # Builds the library for all of its target frameworks, plus the tests, the comparison app and the benchmarks.
       # Only the build runs here: no benchmark is run. Any warning fails the run.
       - name: Build the solution (Release, warnings as errors)
-        run: dotnet build Open.ChannelExtensions.sln -c Release -warnaserror
+        run: dotnet build Open.ChannelExtensions.slnx -c Release -warnaserror
 
   vulnerable-packages:
     name: Vulnerable packages
