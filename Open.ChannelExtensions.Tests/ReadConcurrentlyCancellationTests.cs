@@ -18,7 +18,7 @@ public static class ReadConcurrentlyCancellationTests
 	private sealed class ManualScheduler : TaskScheduler
 	{
 		private readonly ConcurrentQueue<Task> _queue = new();
-		public bool RunNext() => _queue.TryDequeue(out Task? task) && TryExecuteTask(task);
+		public bool RunNext() => _queue.TryDequeue(out var task) && TryExecuteTask(task);
 		protected override void QueueTask(Task task) => _queue.Enqueue(task);
 		protected override bool TryExecuteTaskInline(Task task, bool previouslyQueued) => false;
 		protected override IEnumerable<Task> GetScheduledTasks() => _queue.ToArray();
