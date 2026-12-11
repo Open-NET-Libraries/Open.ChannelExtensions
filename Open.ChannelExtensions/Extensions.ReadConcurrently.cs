@@ -70,8 +70,13 @@ public static partial class Extensions
 				.ContinueWith(
 					t => t.IsFaulted
 						? Task.FromException<long>(t.Exception!)
+						// Workers are started with the caller's token, so they can be canceled
+						// (before start) before the linked token is signaled. Hand FromCanceled a
+						// token that is actually canceled — the caller's when it fired (the normal
+						// case, matching the pre-cancel guard above), otherwise a canceled fallback —
+						// never the possibly-unsignaled linked token, which would throw AOORE.
 						: t.IsCanceled
-						? Task.FromCanceled<long>(token)
+						? Task.FromCanceled<long>(cancellationToken.IsCancellationRequested ? cancellationToken : new CancellationToken(canceled: true))
 						: SumAsync(t),
 					CancellationToken.None,
 					TaskContinuationOptions.ExecuteSynchronously,
