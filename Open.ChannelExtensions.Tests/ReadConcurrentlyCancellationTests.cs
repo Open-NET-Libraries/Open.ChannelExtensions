@@ -57,7 +57,7 @@ public static class ReadConcurrentlyCancellationTests
 
 		var callbackEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		using var resumeCallbacks = new ManualResetEventSlim();
-		using var registration = caller.Token.Register(() =>
+		await using var registration = caller.Token.Register(() =>
 		{
 			callbackEntered.SetResult();
 			resumeCallbacks.Wait();
@@ -105,11 +105,8 @@ public static class ReadConcurrentlyCancellationTests
 		channel.Writer.Complete();
 
 		AggregateException ex = await Assert.ThrowsAsync<AggregateException>(
-			() => channel.Reader.ReadAllConcurrentlyAsync(4, i =>
-			{
-				if (i == 500) throw new InvalidOperationException("boom");
-				return default;
-			}).WaitAsync(Timeout));
+			() => channel.Reader.ReadAllConcurrentlyAsync(4,
+			i => i == 500 ? throw new InvalidOperationException("boom") : default).WaitAsync(Timeout));
 
 		Assert.Contains(ex.Flatten().InnerExceptions, e => e is InvalidOperationException);
 	}
